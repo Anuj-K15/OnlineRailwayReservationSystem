@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RailWay — Ticket Reservation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========= HEADER ========= -->
+<header>
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="showView('home')">
+      <div class="logo-icon">🚆</div>
+      <div class="logo-text">Rail<span>Way</span></div>
+    </a>
+    <div class="nav-right">
+      <button class="nav-btn" onclick="showView('bookings')" id="bookings-nav-btn">My Bookings</button>
+      <button class="nav-btn primary" id="login-nav-btn" onclick="showLoginModal()">Sign In</button>
+      <button class="nav-btn primary" id="user-nav-btn" style="display:none" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<!-- ========= VIEWS ========= -->
+
+<!-- HOME VIEW -->
+<div class="view active" id="view-home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🇮🇳 Indian Railway Network</div>
+      <h1>Book Your <em>Journey</em>,<br>Skip the Queue</h1>
+      <p>Search trains across 300+ routes · Real-time availability · Instant confirmation</p>
+
+      <!-- Search Card -->
+      <div class="search-card">
+        <div class="search-tabs">
+          <button class="search-tab active" id="tab-one-way" onclick="setJourneyType('one-way')">One Way</button>
+          <button class="search-tab" id="tab-round-trip" onclick="setJourneyType('round-trip')">Round Trip</button>
+        </div>
+        <div class="search-grid">
+          <div class="form-group">
+            <label class="form-label">From</label>
+            <select class="form-input" id="search-from">
+              <option value="">Select Origin</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:2px">
+            <button class="swap-btn" onclick="swapStations()" title="Swap">⇄</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">To</label>
+            <select class="form-input" id="search-to">
+              <option value="">Select Destination</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Journey Date</label>
+            <input type="date" class="form-input" id="search-date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Passengers</label>
+            <select class="form-input" id="search-pax">
+              <option value="1">1 Passenger</option>
+              <option value="2">2 Passengers</option>
+              <option value="3">3 Passengers</option>
+              <option value="4">4 Passengers</option>
+              <option value="5">5 Passengers</option>
+              <option value="6">6 Passengers</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="opacity:0">Search</label>
+            <button class="search-btn" onclick="searchTrains()">
+              <span>🔍</span> Search Trains
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="main" id="results-section" style="display:none">
+    <div class="section-header">
+      <div>
+        <div class="section-title" id="results-title">Available Trains</div>
+        <div class="section-subtitle" id="results-subtitle"></div>
+      </div>
+      <div class="chip-passengers" id="pax-chip"></div>
+    </div>
+
+    <div class="filter-bar">
+      <span class="filter-label">Sort:</span>
+      <button class="filter-chip active" onclick="sortTrains('departure',this)">Departure</button>
+      <button class="filter-chip" onclick="sortTrains('duration',this)">Duration</button>
+      <button class="filter-chip" onclick="sortTrains('price',this)">Price</button>
+      <button class="filter-chip" onclick="sortTrains('arrival',this)">Arrival</button>
+    </div>
+
+    <div id="searching-state" class="searching-state" style="display:none">
+      <div class="train-anim">🚆</div>
+      <div class="big-spinner" style="margin-top:16px"></div>
+      <div class="searching-text" style="margin-top:12px">Finding the best trains for you…</div>
+    </div>
+
+    <div class="trains-list" id="trains-list"></div>
+
+    <div class="empty-state" id="no-trains" style="display:none">
+      <div class="empty-icon">🚫</div>
+      <div class="empty-title">No Trains Found</div>
+      <div class="empty-msg">Try a different route or date.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKINGS VIEW -->
+<div class="view" id="view-bookings">
+  <div class="main">
+    <div class="section-header">
+      <div class="section-title">My Bookings</div>
+    </div>
+    <div id="bookings-container"></div>
+  </div>
+</div>
+
+<!-- ========= MODALS ========= -->
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Book Ticket</div>
+      <button class="modal-close" onclick="closeModal('booking-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Steps -->
+      <div class="steps" id="steps-indicator">
+        <div class="step active" id="step-1">
+          <div class="step-num">1</div>
+          <div class="step-label">Seats</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-2">
+          <div class="step-num">2</div>
+          <div class="step-label">Passengers</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-3">
+          <div class="step-num">3</div>
+          <div class="step-label">Payment</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step-4">
+          <div class="step-num">4</div>
+          <div class="step-label">Confirm</div>
+        </div>
+      </div>
+
+      <!-- Booking Summary -->
+      <div class="booking-summary">
+        <div class="booking-summary-title">Journey Details</div>
+        <div class="booking-summary-grid" id="booking-summary-grid"></div>
+      </div>
+
+      <!-- Step Contents -->
+      <div id="step-content-1"><!-- Seat Map --></div>
+      <div id="step-content-2" style="display:none"><!-- Passengers --></div>
+      <div id="step-content-3" style="display:none"><!-- Payment --></div>
+      <div id="step-content-4" style="display:none"><!-- Confirmation --></div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="total-display">
+        <div class="total-label">Total Fare</div>
+        <div class="total-amount" id="modal-total">₹0</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-secondary" id="btn-back" style="display:none" onclick="prevStep()">← Back</button>
+        <button class="btn-primary" id="btn-next" onclick="nextStep()">
+          Select Seats <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Welcome Back</div>
+      <button class="modal-close" onclick="closeModal('login-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;color:var(--text-3);font-size:14px;margin-bottom:20px">Sign in to manage your bookings</div>
+      <div class="form-group mb-16">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="login-password" placeholder="••••••••">
+      </div>
+      <div style="text-align:right;margin-bottom:16px">
+        <a href="#" style="font-size:13px;color:var(--accent);text-decoration:none">Forgot password?</a>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In</button>
+      <hr class="divider">
+      <div style="text-align:center;font-size:13px;color:var(--text-3)">
+        Don't have an account? 
+        <a href="#" style="color:var(--accent);text-decoration:none" onclick="switchToRegister()">Create one</a>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:12px">
+        Demo: use any email + password to sign in
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRM MODAL -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Cancel Booking</div>
+      <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cancel-dialog">
+        <div class="cancel-dialog-title">⚠️ Are you sure?</div>
+        <div class="cancel-dialog-msg" id="cancel-msg">This action cannot be undone.</div>
+      </div>
+      <div class="fare-table">
+        <div class="fare-row">
+          <span class="fare-label">Ticket Fare</span>
+          <span class="fare-amount" id="cancel-fare">₹0</span>
+        </div>
+        <div class="fare-row">
+          <span class="fare-label">Cancellation Charge (10%)</span>
+          <span class="fare-amount" id="cancel-charge" style="color:var(--accent)">₹0</span>
+        </div>
+        <div class="fare-row total">
+          <span class="fare-label">Refund Amount</span>
+          <span class="fare-amount" id="cancel-refund">₹0</span>
+        </div>
+      </div>
+      <div class="btn-group" style="justify-content:flex-end">
+        <button class="btn-secondary" onclick="closeModal('cancel-modal')">Keep Booking</button>
+        <button class="btn-primary" style="background:var(--accent)" onclick="confirmCancel()">Yes, Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script src="script.js"></script>
+</body>
+</html>
